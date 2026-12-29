@@ -88,7 +88,7 @@ const ART={outer:{k:'jacket',c:'#7a6a55'},top:{k:'crew',c:'#8a8a90'},pants:{k:'c
 function look(ids,cls=''){const p=ids.map(i=>typeof i=='string'?by[i]:i).filter(Boolean),g=c=>p.find(i=>i.cat==c),o=g('outer'),t=g('dress')||g('top'),l=g('dress')?null:g('pants'),s=g('shoes');
   const worn=(i,side,q)=>T(i,q)||TOON.uri({...(i.art||ART[i.cat]),worn:side}),art=i=>T(i,'')||TOON.uri(i.art||ART[i.cat]);
   const sf=s&&TOON.frontURI(s.art||ART.shoes),sleeved=o&&(o.art?.sl!='none'&&o.art?.k!='vest'),under=o&&t?!sleeved?' unv':t.cat=='dress'?' und':' unt':'';
-  return`<div class="look ${cls}"><div class="fig">${o?img(worn(o,'back','-n'),'','mo'):''}${t?img(worn(t,'back','-n'),'','mt'+under):''}${img((CFG.man||'')+(sleeved?'man-b.svg':'man-a.svg'),'','mn')}${s?img(sf,s.name,'ms sl')+img(sf,'','ms sr'):''}${l?img(art(l),l.name,'ml'):''}${t?img(worn(t,'front','-m'),t.name,'mt'+under):''}${o?img(worn(o,'front','-m'),o.name,'mo'):''}</div></div>`}
+  return`<div class="look ${cls}"><div class="fig">${o?img(worn(o,'back','-n'),'','mo'):''}${t?img(worn(t,'back','-n'),'','mt'+under):''}${img((CFG.man||'')+(sleeved?'man-b.svg':'man-a.svg')+(CFG.version?'?v='+CFG.version:''),'','mn')}${s?img(sf,s.name,'ms sl')+img(sf,'','ms sr'):''}${l?img(art(l),l.name,'ml'):''}${t?img(worn(t,'front','-m'),t.name,'mt'+under):''}${o?img(worn(o,'front','-m'),o.name,'mo'):''}</div></div>`}
 const card=i=>`<button class="card" data-i="${esc(i.id)}">${pic(i)}<b>${esc(i.name)}</b><span>${esc(i.brand||ONE[i.cat])}</span></button>`;
 const ocard=o=>`<button class="card" data-o="${esc(o.id)}">${look(o.items)}<b>${esc(o.name)}</b></button>`;
 

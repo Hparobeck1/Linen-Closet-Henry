@@ -191,45 +191,52 @@ function other(o){const c=o.c||'#777777',so=o.sole||dk(c,.3),L=dk(c,.35);const b
  return svg(430,250,`<g transform="translate(2 6)">${s}</g>`)}
 const HOLE={turtle:'M154 10Q200 0 246 10Q240 22 200 24Q160 22 154 10Z',v:'M160 41Q200 28 240 41Q228 76 200 110Q172 76 160 41Z',cardi:'M160 41Q200 28 240 41Q228 130 202 214H198Q172 130 160 41Z',crew:'M160 41Q200 28 240 41Q232 74 200 76Q168 74 160 41Z',wool:'M163 46Q200 32 237 46L200 106Z',lap:'M161 27H239Q227 61 200 76Q173 61 161 27Z',stand:'M167 14H233Q221 56 200 78Q179 56 167 14Z',hood:'M160 56C152 26 172 14 200 14S248 26 240 56Q226 80 200 84Q174 80 160 56Z',blazer:'M159 52Q200 34 241 52L200 252Z'},hole=o=>o.hd?'hood':o.neck=='turtle'?'turtle':o.neck=='v'?'v':o.neck=='cardi'?'cardi':o.k=='crew'||o.k=='vest'?'crew':o.k=='hood'?'hood':o.k=='blazer'?'blazer':o.k=='qz'||o.k=='zip'?'stand':o.k=='sherpa'?'wool':'lap';
 // a shoe on a foot, seen from the front and slightly above, for the mannequin (the viewer's right one; the other is mirrored)
-function front(a){soft((a.f||a).c||a.c||'#777777');const o={...a,...(a.f||{})},c=o.c||'#777777',id='f'+n++,k=o.k,dark=lum(c)<.2,L=dark?mix(c,'#ffffff',.3):dk(c,.38),so=o.sole||'#eeeae0',lc=o.lace||'#f4f2ec',fat=k=='runner'||k=='trail'||k=='lug';
- const W=(d,f,w=3.6)=>P(d,f,INK,w),two=s=>s+`<g transform="translate(120 0) scale(-1 1)">${s}</g>`,ln=(d,s,w=2,x='')=>P(d,'none',s,w,x);
- const end=s=>svg(136,152,`<g transform="rotate(-7 60 20)">${s}</g>`);
- if(k=='slide'){const f=o.in||dk(c,.15);
-  return end(W('M27 66C11 82 7 104 11 122C17 142 40 148 60 148S103 142 109 122C113 104 109 82 93 66Z',so)+[-36,-24,-12,0,12,24,36].map(x=>ln(`M${60+x} ${146-Math.abs(x)*.16}v-7`,dk(so,.35),2.6)).join('')+W('M28 64C14 80 10 100 14 116C20 134 42 139 60 139S100 134 106 116C110 100 106 80 92 64Z',lt(c,.12))
-   +W('M36 92C32 110 34 118 40 122L84 124C92 118 92 104 86 92Z','#deae72',3)+[[43,121,7,8.5],[56,125,6.4,8.5],[67,125,6,8],[77.500,122,5.6,7.4],[86,116,5,6.6]].map(t=>`<ellipse cx="${t[0]}" cy="${t[1]}" rx="${t[2]}" ry="${t[3]}" fill="#ecc48c" stroke="${INK}" stroke-width="2.6"/>`).join('')
-   +W('M42 14H78L84 44H36Z','#deae72')+W('M37 34C24 44 12 66 11 90C11 101 18 104 24 101C44 94 76 94 96 101C102 104 109 101 109 90C108 66 96 44 83 34C70 28 50 28 37 34Z',c)+P('M88 38C100 54 104 78 98 100Q104 102 108 92C107 66 96 44 88 38Z','#0a0818','',0,'opacity=".14"')+ln('M24 82C27 64 36 50 48 43','#ffffff',6,'opacity=".45"')+ln('M22 94Q60 82 98 94',L,2,'opacity=".6"'))}
- const U=k=='loafer'?'M35 24C31 46 20 64 18 92C16 118 36 135 60 135S104 118 102 92C100 64 89 46 85 24Z':'M37 14C33 40 17 60 15 90C13 118 33 134 60 134S107 118 105 90C103 60 87 40 83 14Z';
- const S=k=='loafer'?'M19 84C12 98 12 108 16 118C24 138 42 143 60 143S96 138 104 118C108 108 108 98 101 84Z':fat?'M18 70C4 86 3 106 8 120C16 142 40 149 60 149S104 142 112 120C117 106 116 86 102 70Z':'M18 78C9 92 9 106 13 118C21 139 41 145 60 145S99 139 107 118C111 106 111 92 102 78Z';
- let s=W(S,so,4.4);
- if(o.sole2)s+=`<clipPath id="${id}s">${P(S)}</clipPath><g clip-path="url(#${id}s)">`+ln('M8 78C2 100 6 116 16 128M112 78C118 100 114 116 104 128',o.sole2,11)+'</g>';
- if(k=='trail'||k=='lug')s+=[14,25,37,49,60,71,83,95,106].map((x,i)=>{const y=[127,137,143,146,147,146,143,137,127][i];return ln(`M${x} ${y+1}v-6`,INK,k=='lug'?3:4.4)}).join('');
- else if(k!='loafer')s+=ln('M14 116C22 134 42 140 60 140S98 134 106 116',dk(so,.28),2);
- if(o.welt)s+=`<clipPath id="${id}w"><path d="M0 80H120V152H0Z"/></clipPath><g clip-path="url(#${id}w)">`+P(U,INK,INK,15)+P(U,o.welt,o.welt,9.5)+'</g>';
- s+=W(U,c,4.4)+`<clipPath id="${id}">${P(U)}</clipPath><g clip-path="url(#${id})">`;
- if(o.lines)s+=[0,1,2,3,4,5,6].map(i=>two(ln(`M${10+i*1.500} ${98-i*11}Q28 ${94-i*11} ${44-i*.4} ${78-i*9}`,o.lines,2.6,'opacity=".75"'))).join('')+[0,1,2].map(i=>ln(`M${26+i*4} ${108-i*9}Q60 ${94-i*8} ${94-i*4} ${108-i*9}`,o.lines,2,'opacity=".6"')).join('');
- if(o.wave)s+=two(P('M8 58C24 60 30 76 24 90C34 82 46 84 61 84V140H0Z',o.wave)+ln('M10 58C24 60 30 76 24 90C34 82 46 84 61 84',L,2.6)+P('M10 40Q24 40 32 20H10Z',o.heel||o.wave));
- else if(o.heel&&k!='loafer')s+=two(P('M12 58Q30 48 40 12H10Z',o.heel)+ln('M14 58Q30 48 39 14',L,2));
- if(o.bars)s+=two(o.bars.map((f,i)=>ln(`M${43-i*3.500} ${70-i*15}L${19-i*1.500} ${94-i*15}`,f,7)).join(''));
- if(o.panel)s+=two(ln('M46 70 20 98M45 56 14 80M43 42 18 62',o.panel,4.6)+ln('M20 98 14 80 45 56',o.panel,3));
- if(o.toe&&!o.wave)s+=k=='trail'?P('M6 98C22 96 34 108 60 108S98 96 114 98V142H6Z',o.toe)+ln('M12 98C24 97 36 108 60 108S96 97 108 98',INK,2.4):P('M10 108C28 108 46 102 50 78H70C74 102 92 108 110 108V140H10Z',o.toe)+ln('M12 108C28 108 46 102 50 78M108 108C92 108 74 102 70 78',dk(o.toe,.45),2.2)+ln('M13 112C32 112 50 104 54 84M107 112C88 112 70 104 66 84',dk(o.toe,.35),1.4,'stroke-dasharray="2.500 3"');
- else if(k=='low'&&!o.toe)s+=ln('M22 112C24 88 42 82 60 82S96 88 98 112',L,2.2);
- if(k=='lug')s+=ln('M16 96C28 92 36 84 44 74M104 96C92 92 84 84 76 74',L,2.4)+ln('M17 100C29 96 38 88 46 78M103 100C91 96 82 88 74 78',L,1.4,'stroke-dasharray="2.500 3"')+two(P('M36 34Q24 40 20 60L10 40 30 10Z',o.in||dk(c,.4)));
- s+=P('M92 26C100 56 92 104 74 136H116V26Z','#0a0818','',0,`opacity="${dark?.3:.13}"`);
- s+=ln('M30 112C29 101 34 94 42 90','#ffffff',5,`opacity="${k=='loafer'?.32:.38}"`)+(k=='loafer'?ln('M34 122Q38 126 44 128','#ffffff',3,'opacity=".2"'):'')+'</g>';
- if(o.nolace||o.pump){s+=W('M40 14H80L84 40Q60 54 36 40Z',o.pump?'#deae72':dk(c,.4))+(o.gore?two(ln('M24 44C20 58 20 70 24 80',dk(c,.5),7)):'')}
- else if(k=='loafer'){const a2=lt(c,dark?.1:.05);
-  s+=W('M40 14H80L83 40Q60 52 37 40Z','#deae72')+ln('M52 20Q50 32 47 40',"#a8733a",2,'opacity=".6"')
-   +W('M37 38Q60 50 83 38C88 58 91 74 87 94C82 110 72 114 60 114S38 110 33 94C29 74 32 58 37 38Z',a2,3)
-   +ln('M36.500 93C32 76 35 60 39 44M83.500 93C88 76 85 60 81 44M36.500 93C41 107 50 110.500 60 110.500S79 107 83.500 93',L,2,'stroke-dasharray="3 3.500"')
-   +W('M37 38Q60 50 83 38L82 48Q60 58 38 48Z',dk(o.in||c,.35),3)
-   +W('M29 64Q60 54 91 64L93 80Q60 69 27 80Z',lt(c,dark?.16:.1),3)+P('M49 66.500Q60 63 71 66.500L67 71.500Q60 69.500 53 71.500Z',INK)+ln('M46 90C46 84 50 81 56 80','#ffffff',4,'opacity=".4"')}
- else{const T=o.tongue||lt(c,.1);
-  s+=W('M45 6Q60 0 75 6L74 68Q60 78 46 68Z',T,3);
-  if(o.spots)for(const[x,y]of[[52,10],[62,8],[69,14],[55,20],[65,22],[51,30],[70,32]])s+=ln(`M${x-3} ${y}q3-5 6 0q-2 4-5 3`,'#2a1c12',2.6);
-  s+=two(W('M38 14L47 16Q48 46 52 72Q46 78 41 70Q32 46 38 14Z',o.stay||(o.wave?c:o.heel&&k=='low'?c:dk(c,.1)),2.8));
-  const N=k=='lug'?[20,34,48,62]:[18,30,42,54,66];
-  for(const y of N){const x=43+(y-18)*.09;s+=ln(`M${x} ${y}Q60 ${y+7} ${120-x} ${y}`,INK,7.4)+ln(`M${x} ${y}Q60 ${y+7} ${120-x} ${y}`,lc,4)}
-  if(k!='trail')s+=['M60 24C44 8 32 24 56 27C40 30 38 42 41 46M60 24C76 8 88 24 64 27C80 30 82 42 79 46'].map(d=>ln(d,INK,6.6)+ln(d,lc,3.4)).join('')}
+function front(a){soft((a.f||a).c||a.c||'#777777');const o={...a,...(a.f||{})},c=o.c||'#777777',id='f'+n++,k=o.k,dark=lum(c)<.2,L=dark?mix(c,'#ffffff',.26):dk(c,.34),so=o.sole||'#eeeae0',lc=o.lace||'#f4f2ec',fat=k=='runner'||k=='trail'||k=='lug',matte=k=='lug'||k=='slide';
+ const W=(d,f,w=2.4)=>P(d,f,INK,w),two=s=>s+`<g transform="translate(120 0) scale(-1 1)">${s}</g>`,ln=(d,s,w=2,x='')=>P(d,'none',s,w,x),K='#0a0818',op=v=>`opacity="${v}"`;
+ const grad=`<radialGradient id="${id}g" gradientUnits="userSpaceOnUse" cx="60" cy="0" r="60" gradientTransform="matrix(1 0 0 .24 2 137)"><stop offset=".45" stop-color="${K}" stop-opacity=".34"/><stop offset="1" stop-color="${K}" stop-opacity="0"/></radialGradient><radialGradient id="${id}h" gradientUnits="userSpaceOnUse" cx="50" cy="${k=='slide'?74:102}" r="36"><stop offset="0" stop-color="#fff" stop-opacity="${matte?.16:dark?.26:.4}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="${id}x" gradientUnits="userSpaceOnUse" x1="20" x2="101"><stop offset="0" stop-color="${K}" stop-opacity=".2"/><stop offset=".22" stop-color="${K}" stop-opacity="0"/><stop offset=".62" stop-color="${K}" stop-opacity="0"/><stop offset="1" stop-color="${K}" stop-opacity="${dark?.5:.34}"/></linearGradient><linearGradient id="${id}y" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="6" y2="50"><stop offset="0" stop-color="${K}" stop-opacity=".4"/><stop offset="1" stop-color="${K}" stop-opacity="0"/></linearGradient>`;
+ const end=s=>svg(136,152,`<defs>${grad}</defs><g transform="translate(62 142) scale(${fat||k=='slide'?.97:1.07} 1.05) translate(-62 -142) rotate(-7 60 20)"><ellipse cx="60" cy="137" rx="66" ry="15" fill="url(#${id}g)"/>${s}</g>`);
+ const vol=(d,top=1)=>P(d,`url(#${id}h)`)+P(d,`url(#${id}x)`)+(top?P(d,`url(#${id}y)`):'')+ln(d,K,7,op(.12));
+ const clip=(q,d,s)=>`<clipPath id="${id+q}">${P(d)}</clipPath><g clip-path="url(#${id+q})">${s}</g>`;
+ if(k=='slide'){ // a smooth wooden foot in a foam slide
+  const S='M29 62C17 80 14 104 19 120C26 137 44 141 60 141S95 137 101 120C106 104 103 80 91 62Z',B='M39 36C28 47 20 64 18 88C18 97 24 101 30 99C46 93 75 93 91 99C97 101 102 97 102 88C100 64 92 47 81 36C68 30 52 30 39 36Z',F='M35 84C31 104 33 117 42 124C52 130 69 130 79 124C88 117 89 104 85 84Z';
+  return end(W(S,so)+clip('s',S,ln(S,dk(so,.2),9)+[-34,-23,-12,0,12,23,34].map(x=>ln(`M${60+x} ${142-Math.abs(x)*.2}v-6`,dk(so,.38),2.2)).join(''))+W('M31 62C20 80 18 100 22 114C28 129 45 133 60 133S92 129 98 114C102 100 100 80 89 62Z',lt(c,.1),1.6)
+   +P(F,K,'',0,'opacity=".16" transform="translate(2 4)"')+W(F,'#e2b67c',2)+clip('t',F,P(F,`url(#${id}h)`)+P(F,`url(#${id}x)`)+P('M30 84H90V104Q60 92 30 104Z',K,'',0,op(.25)))
+   +W('M43 8H77L82 42H38Z','#dcae73',2)+P('M43 8H77L79 24H41Z',K,'',0,op(.2))+W(B,c)+clip('b',B,vol(B,0)+ln('M27 92Q60 80 93 92',L,1.6,op(.6)))+ln('M30 76C33 62 40 52 50 46','#ffffff',4,op(.35)))}
+ const loaf=k=='loafer',U=loaf?'M38 18C35 42 28 58 25 78C21 101 25 117 37 126C47 132 73 132 83 126C95 117 99 101 95 78C92 58 87 42 82 18Z':fat?'M37 6C36 30 28 46 23 72C18 97 20 115 33 125C43 132 77 132 87 125C100 115 102 97 97 72C92 46 84 30 83 6Z':'M38 6C37 30 30 46 26 72C21 96 23 114 35 124C45 131 75 131 85 124C97 114 99 96 94 72C90 46 83 30 82 6Z';
+ const S=fat?'M22 74C11 94 12 118 26 132C40 143 80 143 94 132C108 118 109 94 98 74Z':loaf?'M24 84C18 102 21 120 34 130C46 137 74 137 86 130C99 120 102 102 96 84Z':'M24 82C16 100 18 120 32 130C44 138 76 138 88 130C102 120 104 100 96 82Z';
+ // sole: a lit upper edge, a darker tread touching the ground
+ let s=W(S,so,2.6)+clip('s',S,(o.sole2?ln('M14 72C4 98 8 122 22 134M106 72C116 98 112 122 98 134',o.sole2,17):'')
+   +(k=='runner'?ln('M14 104C20 128 40 137 60 137S100 128 106 104',dk(so,.14),2)+ln('M24 133C40 143 80 143 96 133',dk(so,.3),5):k=='trail'?ln('M20 128C36 143 84 143 100 128',o.sole2||dk(so,.4),7)+[22,32,43,54,66,77,88,98].map((x,i)=>ln(`M${x} ${[130,135,138,140,140,138,135,130][i]}v-7`,dk(so,.62),3)).join('')
+   :k=='lug'?ln('M10 92C12 128 38 138 60 138S108 128 110 92',lt(so,.1),2)+[21,31,42,54,66,78,89,99].map((x,i)=>ln(`M${x} ${[132,137,141,142,142,141,137,132][i]}v-6`,dk(so,.6),3.4)).join(''):loaf?ln('M18 110C26 130 42 134.500 60 134.500S94 130 102 110',lt(so,.16),1.6):ln('M16 108C24 130 42 134 60 134S96 130 104 108',dk(so,.25),1.8)+ln('M20 104C28 126 44 131 60 131S92 126 100 104',lt(so,.25),1.2,'stroke-dasharray="2.200 2.600"'))
+   +P(S,`url(#${id}x)`));
+ if(o.welt)s+=clip('w','M0 84H120V152H0Z',P(U,INK,INK,8)+P(U,o.welt,o.welt,5.4)+ln(U,dk(o.welt,.42),1.1,'stroke-dasharray="2.200 2.200" transform="translate(-1.400 1.600) scale(1.024 1)"'));
+ s+=P(U,K,K,4,'opacity=".18" transform="translate(0 2)"')+W(U,c,2.6);
+ let u='';
+ if(o.lines)u+=[...Array(11).keys()].map(i=>two(ln(`M${14+i*1.2} ${106-i*8.5}Q30 ${101-i*8.5} ${46-i*.3} ${88-i*7.6}`,o.lines,1.7,op(i%2?.5:.85)))).join('')+[0,1,2,3].map(i=>ln(`M${28+i*3} ${112-i*6.500}Q60 ${101-i*6} ${92-i*3} ${112-i*6.500}`,o.lines,1.5,op(.5-i*.06))).join('')+ln('M22 108C30 120 44 124 60 124S90 120 98 108',dk(c,.16),1.6);
+ if(o.wave){const w='M10 62C26 62 33 76 28 92C38 84 48 87 61 87V140H4Z';u+=two(P(w,o.wave)+ln('M10 62C26 62 33 76 28 92C38 84 48 87 61 87',dk(o.wave,.28),1.8)+P('M10 40Q26 42 36 18L10 10Z',o.heel||o.wave))}
+ else if(o.heel&&!loaf)u+=two(P('M12 56Q32 46 41 6H10Z',o.heel)+ln('M15 55Q32 45 41 8',L,1.5));
+ if(o.bars)u+=two(o.bars.map((f,i)=>P(`M${43-i*2.4} ${58-i*14}L${18-i} ${92-i*16}L${18-i} ${101-i*16}L${44-i*2.4} ${66-i*14}Z`,f)).join(''));
+ if(o.panel)u+=two(P('M43 66 21 98 17 90 42 58ZM42 51 18 80 18 72 41 43ZM40 36 22 60 24 51 39 29Z',o.panel)+ln('M21 98 20 72 24 52',o.panel,2.2)+ln('M43 66 21 98M42 51 18 80',dk(c,.3),1));
+ if(o.toe&&!o.wave)u+=k=='trail'?P('M10 100C26 92 38 104 60 104S94 92 110 100V142H10Z',o.toe)+ln('M12 99C26 92 38 104 60 104S94 92 108 99',lt(o.toe,.25),1.6)+ln('M28 111C38 117 50 118 60 118S82 117 92 111',lt(o.toe,.16),1.6)
+  :P('M14 96C34 96 47 88 50 68H70C73 88 86 96 106 96V140H14Z',o.toe)+ln('M16 96C34 96 47 88 50 68M104 96C86 96 73 88 70 68',dk(o.toe,.36),1.6)+ln('M17 99.500C37 99 50 90 53 72M103 99.500C83 99 70 90 67 72',dk(o.toe,.3),1.1,'stroke-dasharray="2 2.200"');
+ else if(k=='low'&&!o.toe)u+=ln('M27 106C29 88 44 82 60 82S91 88 93 106',L,1.6)+ln('M30 107C32 91 46 85.500 60 85.500S88 91 90 107',L,1,'stroke-dasharray="2 2.200"');
+ if(k=='lug')u+=ln('M20 92C33 88 42 82 48 72M100 92C87 88 78 82 72 72',L,1.8)+ln('M20 96C35 92 45 85 51 75M100 96C85 92 75 85 69 75',L,1.1,'stroke-dasharray="2 2.200"')+two([[30,112],[40,118],[52,108],[36,102],[46,98],[56,120]].map(q=>ln(`M${q[0]} ${q[1]}l3-1`,lt(c,.22),1.3,op(.35))).join(''));
+ const hi=matte?'':ln('M33 108C33 100 37 94 43 91','#ffffff',loaf?3.6:3,op(loaf?.55:.4))+(loaf?ln('M38 119Q42 122.500 49 124','#ffffff',1.8,op(.4)):'');
+ if(o.nolace||o.pump){s+=clip('u',U,u+vol(U)+hi)+W('M41 10H79L83 38Q60 52 37 38Z',o.pump?'#dcae73':dk(c,.4),2)+(o.gore?two(ln('M27 44C24 58 24 68 27 78',dk(c,.5),5)):'')}
+ else if(loaf){const M='M38 40Q60 51 82 40C87 58 90 74 86 92C82 106 72 110 60 110S38 106 34 92C30 74 33 58 38 40Z';
+  s+=clip('u',U,u+vol(U)+hi)+W('M42 8H78L81 40Q60 51 39 40Z','#dcae73',2)+P('M42 8H78L79.500 26H40.500Z',K,'',0,op(.26))
+   // the moccasin seam: a raised ridge with small gathers
+   +P(M,lt(c,dark?.07:.04))+clip('m',M,P(M,`url(#${id}h)`)+P('M30 34H90V54Q60 66 30 54Z',K,'',0,op(.28)))+ln('M34.500 90C38.500 105 49 109.500 60 109.500S81.500 105 85.500 90',K,3.4,op(.4))+ln('M34 84C37 104 48 108.500 60 108.500S83 104 86 84C88 70 86 56 82.500 44M34 84C32 70 34 56 37.500 44',L,1.8)
+   +[...Array(13).keys()].map(i=>{const t=Math.PI*(.08+.84*i/12),x=60-26*Math.cos(t),y=88+21*Math.sin(t);return ln(`M${x.toFixed(1)} ${y.toFixed(1)}l${(-3*Math.cos(t)).toFixed(1)} ${(3*Math.sin(t)).toFixed(1)}`,L,1.3,op(.9))}).join('')
+   +W('M37 36Q60 48 83 36L84 45Q60 57 36 45Z',dk(o.in||c,.3),1.8)
+   +W('M30.500 63Q60 53 89.500 63L92 78Q60 67 28 78Z',lt(c,dark?.12:.08),2)+ln('M32 66.500Q60 57 88 66.500M31 75Q60 64 89 75',L,1,'stroke-dasharray="2 2"')+P('M50 65Q60 62 70 65L66.500 69.500Q60 68 53.500 69.500Z',K)+ln('M44 98C41 92 42 86 46 82','#ffffff',2.6,op(.38))}
+ else{const T=o.tongue||lt(c,.1);s+=clip('u',U,u);let v=W('M45 0Q60-4 75 0L73 60Q60 69 47 60Z',T,2);
+  if(o.spots)for(const[x,y]of[[53,10],[62,8],[68,16],[55,22],[65,28],[53,36],[66,42],[58,50]])v+=ln(`M${x-2.5} ${y}q2.500-4 5 0q-1.500 3.200-4 2.400`,'#2a1c12',1.9);
+  v+=two(W('M39 6L46 7Q47 40 51 62Q47 69 43 63Q34 40 39 6Z',o.stay||(o.wave?c:o.heel&&k=='low'?c:dk(c,.08)),1.8)+ln('M42 10Q41 38 46 60',L,1,'stroke-dasharray="2 2.200"'));
+  const N=k=='lug'?[14,27,40,53]:k=='trail'?[14,26,38,50]:[12,22,32,42,52],tw=k=='trail'?2.2:k=='runner'?3.2:k=='lug'?2.8:4.2;
+  N.forEach((y,i)=>{const x=43.500+y*.06,e=i%2?1.6:-1.6,d=`M${x} ${y+e}Q60 ${y+6} ${120-x} ${y-e}`;if(i)v+=ln(`M${x+1} ${y-9}L${59+x*.12} ${y+1}M${119-x} ${y-9}L${61-x*.12+0} ${y+1}`,dk(lc,lum(lc)>.6?.13:.24),tw-1);v+=ln(d,K,tw+2.4,op(.2))+ln(d,lum(lc)>.6?dk(lc,.34):INK,tw+1.2)+ln(d,lc,tw)+two(`<circle cx="${x-.6}" cy="${y+e*.4}" r="1.700" fill="${dk(o.stay||c,.5)}"/>`)});
+  s+=clip('v','M0 -10H120V152H0Z',v)+clip('q',U,vol(U)+hi);
+  if(k=='low'||k=='lug')s+=['M60 17C47 9 38 17 45 22C50 25 56 21 60 17M60 17C73 9 82 17 75 22C70 25 64 21 60 17','M59 18C54 26 50 31 45 35M61 18C66 27 71 30 74 36'].map(d=>ln(d,lum(lc)>.6?dk(lc,.34):INK,tw+.8)+ln(d,lc,tw-.8)).join('')}
  return end(s)}
 const TOP=['crew','qz','shirt','jacket','sherpa','zip','vest','hood','blazer'],SHOE=['loafer','low','slide','runner','trail','lug'];
 window.TOON={front,frontURI(o){const k='F'+JSON.stringify(o);return this.m[k]??=('data:image/svg+xml,'+encodeURIComponent(front(o)))},HOLE,hole,dk,lt,svg:o=>TOP.includes(o.k)?top(o):o.k=='dress'?dress(o):o.k=='shorts'||o.k=='skirt'?low(o):SHOE.includes(o.k)?shoe(o):pants(o),kinds:{outer:['jacket','sherpa','zip','vest','hood','blazer'],top:['crew','qz','shirt'],pants:['jeans','chino','shorts','skirt'],dress:['dress'],shoes:SHOE},PATS:Object.keys(PAT),
