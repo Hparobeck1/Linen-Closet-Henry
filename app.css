@@ -113,3 +113,5 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 .fig .unt{clip-path:inset(0 27% 0 27%)}.fig .und{clip-path:polygon(27% 0,73% 0,73% 35%,75% 52%,100% 100%,0 100%,25% 52%,27% 35%)}
 /* a vest covers the shirt's shoulders but not its sleeves */
 .fig .unv{clip-path:polygon(0 100%,0 19.5%,20% 19.5%,39% 13%,39% 0,61% 0,61% 13%,80% 19.5%,100% 19.5%,100% 100%)}
+
+#l-man img{display:block;height:min(44dvh,400px);width:auto;margin:0 auto 10px}
