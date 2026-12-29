@@ -504,16 +504,27 @@ document.title=CFG.title;
 // ---------- opening: the hanger draws itself, then Home fades in. The page already holds the cover; tap to skip ----------
 const HANG='<svg width="150" height="118" viewBox="200 270 624 450" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M448 372a64 64 0 1 1 90 58c-18 9-26 20-26 40v26"/><path pathLength="1" d="M512 496C420 520 330 580 236 668"/><path pathLength="1" d="M512 496C604 520 694 580 788 668"/></svg>';
 let playing=false,left=0;const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}return null};
-async function opening(from=0){const c=$('intro');if(!c||playing)return;playing=true;if(!from)ss('closet-t0',Date.now());c.innerHTML=HANG;c.style.opacity=1;const g=c.firstChild,[hook,L,R]=g.children,css='cubic-bezier(.22,.8,.3,1)',go=(e,k,o)=>e&&e.animate(k,{easing:css,fill:'both',...o}),shown=async()=>{const t=Date.now(),f=()=>{const x=document.querySelector('.fitc[data-on] .fig');return S.tab!='home'&&ready||(x?[...x.querySelectorAll('img')].every(m=>m.complete&&m.naturalWidth):ready&&!$('home').querySelector('#reel'))};while(!f()&&Date.now()-t<3000)await wait(30)};
-  try{const line=[{strokeDashoffset:1.05,opacity:0},{strokeDashoffset:1,opacity:1,offset:.02},{strokeDashoffset:0,opacity:1}];
-    if(!calm){const A=[go(hook,line,{duration:950,easing:'cubic-bezier(.5,0,.75,.9)'}),...[L,R].map(q=>go(q,line,{duration:850,delay:930,easing:'cubic-bezier(.2,.55,.35,1)'}))];if(from)A.forEach(a=>a.currentTime=from);c.onclick=()=>A.forEach(a=>a.finish());await Promise.all(A.map(a=>a.finished));await wait(280)}else for(const q of[hook,L,R])q.style.opacity=1;
-    await shown();if(!calm)for(const e of[$(S.tab=='home'?'home':'browse'),document.querySelector('header'),$('nav')])go(e,[{opacity:0,transform:e.id=='home'?'translateY(22px)':'none'},{opacity:1,transform:'none'}],{duration:480,fill:'backwards'});
+const once=(p,ms)=>Promise.race([p,wait(ms)]),frame=()=>new Promise(r=>{const t=setTimeout(r,200);requestAnimationFrame(x=>{clearTimeout(t);r(x)})});
+// everything heavy happens first, behind the plain cover: load Home, look for an update. Drawing at the same time made it stutter on phones
+async function settle(check){const t=Date.now(),up=()=>{const x=document.querySelector('.fitc[data-on] .fig');return S.tab!='home'&&ready||(x?[...x.querySelectorAll('img')].every(m=>m.complete&&m.naturalWidth):ready&&!$('home').querySelector('#reel'))};
+  await once(check,1200);if(newer)return;while(!up()&&Date.now()-t<3000)await wait(30);
+  await once(Promise.all([...document.querySelectorAll('.fitc[data-on] img')].map(m=>m.decode?.().catch(()=>{}))),400);
+  let calmly=0,last=performance.now();for(let n=0;n<40&&calmly<4;n++){await frame();const x=performance.now();calmly=x-last<40?calmly+1:0;last=x}}
+async function opening(drawn){const c=$('intro');if(!c||playing)return;playing=true;const check=fresh(true);if(!c.firstChild)c.innerHTML=HANG;c.style.opacity=1;const g=c.firstChild,line=[...g.children],set=(q,k)=>{q.style.opacity=k>0?1:0;q.style.strokeDashoffset=1-k},go=(e,k,o)=>e&&e.animate(k,{easing:'cubic-bezier(.22,.8,.3,1)',fill:'both',...o});
+  check.then(r=>{if(r=='new'&&!playing&&quiet())jump()});
+  try{if(!drawn)line.forEach(q=>set(q,0));await settle(check);
+    if(newer&&!drawn&&jump('blank'))return void setTimeout(()=>{c.remove();playing=false},8000);
+    if(calm||drawn)line.forEach(q=>set(q,1));
+    else{let at=0,last=performance.now(),skip=false;c.onclick=()=>skip=true;const ease=(k,p)=>k<=0?0:k>=1?1:p(k);
+      // a late frame waits instead of jumping ahead
+      while(at<1800&&!skip){await frame();const x=performance.now();at+=Math.min(x-last,40);last=x;set(line[0],ease(at/950,k=>k*k*(1.6-.6*k)));const arm=ease((at-930)/850,k=>1-(1-k)**2.2);set(line[1],arm);set(line[2],arm)}
+      line.forEach(q=>set(q,1));await wait(skip?0:280)}
+    if(newer&&!drawn&&jump('drawn'))return void setTimeout(()=>{c.remove();playing=false},8000);
+    if(!calm)for(const e of[$(S.tab=='home'?'home':'browse'),document.querySelector('header'),$('nav')])go(e,[{opacity:0,transform:e.id=='home'?'translateY(22px)':'none'},{opacity:1,transform:'none'}],{duration:480,fill:'backwards'});
     go(g,[{transform:'none'},{transform:calm?'none':'translateY(-26px) scale(.86)'}],{duration:380});await go(c,[{opacity:1},{opacity:0}],{duration:380,easing:'ease-out'}).finished}catch(e){console.warn(e)}c.remove();playing=false}
-// an update can reload the page partway; the drawing then carries on from where it was
-{const t=Date.now()-(+ss('closet-t0')||0),j=ss('closet-jump');ss('closet-jump',null);opening(j&&t<4000?Math.max(1,t):0)}
 // phones keep the app asleep instead of closing it, so coming back after a while counts as opening it
 const app=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||!!window.Capacitor?.isNativePlatform?.();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CFG.intro===false||!document.documentElement.dataset.intro||!app()||playing||$('intro')||document.querySelector('dialog[open]')||document.activeElement?.matches?.('input'))return;left=Date.now();const c=document.createElement('div');c.id='intro';c.setAttribute('aria-hidden','true');document.body.append(c)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CFG.intro===false||!document.documentElement.dataset.intro||!app()||playing||$('intro')||document.querySelector('dialog[open]')||document.activeElement?.matches?.('input'))return;left=Date.now();const c=document.createElement('div');c.id='intro';c.setAttribute('aria-hidden','true');document.body.append(c);c.offsetHeight}
   else if(left&&!playing){const away=Date.now()-left;left=0;away>1e4?opening():$('intro')?.remove()}});
 const boot=async h=>{if(h?.S){Object.assign(S,h.S);if(!['home','closet','outfits','ideas'].includes(S.tab))S.tab='home';picks=h.picks||[];$('q').value=S.q||'';$('want').value=S.want||''}render();
   if(window.claude?.use){window.claude.use('sample').then(async s=>{sample=s;canSee=!!(s&&(await s.limits().catch(()=>null))?.images)}).catch(()=>{});const keep={b:S.b,picks};const st=await artifact().catch(()=>null);await start(st||idb());if(h?.S&&Object.keys(keep.b).length){S.b=keep.b;picks=keep.picks;render()}return}
@@ -524,8 +535,9 @@ const ICON=$('me').innerHTML;
 let asked=0,newer='';
 const quiet=()=>!document.querySelector('dialog[open]')&&!document.activeElement?.matches?.('input');
 async function fresh(now){if(!CFG.version||!now&&Date.now()-asked<3e4)return'';asked=Date.now();let v='';try{const q=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(q.ok)v=(await q.text()).trim()}catch{}if(!/^[\w-]{4,40}$/.test(v)||v==CFG.version)return v?'same':'';newer=v;return'new'}
-function jump(){if(!newer)return;const u=new URL(location.href),tried=u.searchParams.get('u')==newer;if(tried&&!u.searchParams.has('n'))u.searchParams.set('n','1');else if(tried){newer='';return}u.searchParams.set('u',newer);ss('closet-jump','1');location.replace(u)}
-if(CFG.version){const go=async()=>{if(await fresh()=='new'&&quiet())jump()};setTimeout(go,400);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});addEventListener('pageshow',e=>{if(e.persisted)go()});for(const d of[V,E,A,G,M])d.addEventListener('close',()=>setTimeout(()=>{if(newer&&quiet())jump()},600))}
+function jump(how){if(!newer)return;const u=new URL(location.href),tried=u.searchParams.get('u')==newer;if(tried&&!u.searchParams.has('n'))u.searchParams.set('n','1');else if(tried){newer='';return}u.searchParams.set('u',newer);ss('closet-jump',how||'1');location.replace(u);return true}
+if(CFG.version){const go=async()=>{if(!playing&&await fresh()=='new'&&!playing&&quiet())jump()};setTimeout(go,400);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});addEventListener('pageshow',e=>{if(e.persisted)go()});for(const d of[V,E,A,G,M])d.addEventListener('close',()=>setTimeout(()=>{if(newer&&quiet())jump()},600))}
+{const j=ss('closet-jump');ss('closet-jump',null);opening(j=='drawn')}
 window.claude?.hot?.snapshot?.(()=>({S,picks}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 if('serviceWorker'in navigator&&CFG.offline&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
