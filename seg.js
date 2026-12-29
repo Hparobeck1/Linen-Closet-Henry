@@ -1,9 +1,11 @@
 // Talks to the cutout worker. Everything here can fail quietly: the app then uses its simpler method.
 window.SEG=(()=>{let w=null,n=0,files=null,dead=false;const wait=new Map,KEY='closet-cut';
   const dir=()=>new URL((window.CLOSET?.cut||'cut/'),location.href).href;
-  // if the last try ended with the page being closed by the phone, don't try again on this device for a week
-  try{const t=+localStorage.getItem(KEY);if(t){if(Date.now()-t<6048e5)dead=true;else localStorage.removeItem(KEY)}}catch{}
-  const flag=v=>{try{v?localStorage.setItem(KEY,Date.now()):localStorage.removeItem(KEY)}catch{}};
+  // a phone that runs out of memory closes the page mid-photo. After two of those in a row, use the simpler method for a week.
+  // Closing or refreshing the app yourself doesn't count.
+  const read=()=>{try{const[n,t]=(localStorage.getItem(KEY)||'').split(':').map(Number);return n>0&&t&&Date.now()-t<6048e5?n:0}catch{return 0}},put=n=>{try{n?localStorage.setItem(KEY,n+':'+Date.now()):localStorage.removeItem(KEY)}catch{}};
+  let before=read(),busy=false;dead=before>1;const flag=v=>{busy=!!v;if(!v)before=0;put(v?before+1:0)},left=()=>{if(busy)put(before)};
+  addEventListener('pagehide',left);document.addEventListener('visibilitychange',()=>{if(document.hidden)left();else if(busy)put(before+1)});
   async function get(tell){if(files)return files;const T=window.CLOSET?.cutText,N=T?['look.js','pick.js']:['look.onnx','pick.onnx'],size=T?[19031336,6322976]:[14273500,4742230],got=[0,0],out=await Promise.all(N.map(async(f,i)=>{const r=await fetch(dir()+f);if(!r.ok)throw Error(f+' '+r.status);const rd=r.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got[i]+=value.length;tell?.(Math.min(99,Math.round((got[0]+got[1])/(size[0]+size[1])*100)))}const u=new Uint8Array(got[i]);let o=0;for(const x of b){u.set(x,o);o+=x.length}if(!T)return u;const st=u.indexOf(34)+1,en=u.lastIndexOf(34),L=en-st,pad=(u[en-1]==61)+(u[en-2]==61),z=new Uint8Array(L/4*3-pad),D=new TextDecoder;for(let i=0,w=0;i<L;i+=65536){const q=atob(D.decode(u.subarray(st+i,Math.min(en,st+i+65536))));for(let k=0;k<q.length;k++)z[w++]=q.charCodeAt(k)}return z}));return files=out}
   const ask=(m,t,ms)=>new Promise((ok,no)=>{const id=++n,z=setTimeout(()=>{wait.delete(id);no(Error('slow'))},ms);wait.set(id,r=>{clearTimeout(z);r.err?no(Error(r.err)):ok(r)});w.postMessage({...m,id},t||[])});
   function start(){if(w)return;w=new Worker(dir()+'worker.js');w.onmessage=e=>{const f=wait.get(e.data.id);wait.delete(e.data.id);f?.(e.data)};w.onerror=e=>{for(const f of wait.values())f({err:'worker '+(e.message||'')});wait.clear()}}
