@@ -135,3 +135,5 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 #parts{justify-content:safe center;gap:clamp(12px,3.9vw,22px)}#parts button{font-size:clamp(13.5px,3.8vw,15px)}
 @media(max-width:359px){.ways button{gap:10px;padding:10px 12px}.ways span{grid-template-columns:repeat(3,40px);gap:4px}.ways img{width:40px;height:50px}.ways b{font-size:16px}}
 #chips button{padding-inline:7px;margin-inline:-7px}
+/* lifting a logo from the photo */
+#lg-c{display:block;width:100%;height:min(420px,50dvh);object-fit:contain;border-radius:8px;cursor:crosshair;touch-action:none}#lg p{font-size:15px;margin:8px 0}.two-up[hidden]{display:none}.two-up>:only-child,.two-up>button:first-child:has(+[hidden]){grid-column:1/-1}
