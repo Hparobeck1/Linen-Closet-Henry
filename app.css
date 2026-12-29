@@ -25,6 +25,7 @@ header{position:sticky;top:0;background:var(--bg);z-index:10;padding-top:calc(8p
 .fig{position:relative;height:96%;aspect-ratio:400/800}.fig img{position:absolute;height:auto;-webkit-user-drag:none}
 .fig .mn{inset:0;width:100%}.fig .mt{left:14%;top:14%;width:72%}.fig .mo{left:10%;top:13.49%;width:80%}.fig .ml{left:22.25%;top:42.28%;width:55.5%}
 .fig .ms{width:22.7%;top:84%}.fig .sr{left:50.25%}.fig .sl{left:27.05%;transform:scaleX(-1)}
+.slim .mt,.slim .mo,.slim .ml{scale:.86 1}
 .look.in .fig img{animation:drop .25s ease-out}
 .none{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--dim)}.none .look{width:190px;margin:0 auto 14px;background:none}.none h2{color:var(--ink)}.none p{margin:4px auto 18px;max-width:32ch}
 #make .two{display:grid;gap:20px;margin-top:12px}@media(min-width:800px){#make .two{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:40px}}
@@ -107,7 +108,7 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 .cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.cal-h h2{margin:0;font-size:20px}.cal-h .ico:disabled{opacity:.25}.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal i{font-style:normal;text-align:center;font-size:13px;color:var(--dim);padding:4px 0}.cal button{position:relative;height:84px;border-radius:8px;background:var(--tile);display:flex;flex-direction:column;align-items:center;min-width:0;overflow:hidden;padding:3px 0}.cal u{text-decoration:none;font-size:13px;line-height:16px;color:var(--dim)}.cal button:disabled{background:none;opacity:.5}.cal [aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.cal [aria-current] u{color:var(--ink);font-weight:700}.cal .look{height:60px;width:100%;display:grid;place-items:center;pointer-events:none}.cal .fig{height:60px}
 #copies{padding:0 0 8px 14px}#copies button{display:flex;justify-content:space-between;gap:10px;width:100%}#copies span{color:var(--dim)}#copies .meta{font-size:14px;margin-top:6px}[data-a=wit][aria-pressed=true]{border-color:var(--ink);background:#fff}
 .wx{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:20px;font-weight:500;letter-spacing:0;color:inherit;margin-left:-3px}
-#intro{position:fixed;inset:0;z-index:60;background:var(--sage);color:var(--ink);display:grid;place-items:center}#intro path{stroke-dasharray:1 1.1;opacity:var(--o,0)}
+#intro{position:fixed;inset:0;z-index:60;background:var(--sage);color:var(--ink);display:grid;place-items:center;padding-bottom:24vh}#intro path{stroke-dasharray:1 1.1;opacity:var(--o,0)}
 
 /* a sleeved jacket hides the sleeves of whatever is under it */
 .fig .unt{clip-path:inset(0 27% 0 27%)}.fig .und{clip-path:polygon(27% 0,73% 0,73% 35%,75% 52%,100% 100%,0 100%,25% 52%,27% 35%)}
