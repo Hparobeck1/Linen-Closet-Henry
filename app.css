@@ -108,3 +108,8 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 #copies{padding:0 0 8px 14px}#copies button{display:flex;justify-content:space-between;gap:10px;width:100%}#copies span{color:var(--dim)}#copies .meta{font-size:14px;margin-top:6px}[data-a=wit][aria-pressed=true]{border-color:var(--ink);background:#fff}
 .wx{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:20px;font-weight:500;letter-spacing:0;color:inherit;margin-left:-3px}
 #intro{position:fixed;inset:0;z-index:60;background:var(--sage);color:var(--ink);display:grid;place-items:center}#intro path{stroke-dasharray:1 1.1;opacity:0}
+
+/* a sleeved jacket hides the sleeves of whatever is under it */
+.fig .unt{clip-path:inset(0 27% 0 27%)}.fig .und{clip-path:polygon(27% 0,73% 0,73% 35%,75% 52%,100% 100%,0 100%,25% 52%,27% 35%)}
+/* a vest covers the shirt's shoulders but not its sleeves */
+.fig .unv{clip-path:polygon(0 100%,0 19.5%,20% 19.5%,39% 13%,39% 0,61% 0,61% 13%,80% 19.5%,100% 19.5%,100% 100%)}
