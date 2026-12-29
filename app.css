@@ -133,3 +133,5 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 #priv-b{line-height:1.55}#priv-b h1{font-size:26px;line-height:1.15;margin:4px 0 10px}#priv-b h2{font-size:18px;margin:22px 0 4px}#priv-b p{margin:4px 0}
 /* room for the Layers tab */
 #parts{justify-content:safe center;gap:clamp(12px,3.9vw,22px)}#parts button{font-size:clamp(13.5px,3.8vw,15px)}
+@media(max-width:359px){.ways button{gap:10px;padding:10px 12px}.ways span{grid-template-columns:repeat(3,40px);gap:4px}.ways img{width:40px;height:50px}.ways b{font-size:16px}}
+#chips button{padding-inline:7px;margin-inline:-7px}
