@@ -509,12 +509,15 @@ const once=(p,ms)=>Promise.race([p,wait(ms)]),frame=()=>new Promise(r=>{const t=
 async function settle(check){const t=Date.now(),up=()=>{const x=document.querySelector('.fitc[data-on] .fig');return S.tab!='home'&&ready||(x?[...x.querySelectorAll('img')].every(m=>m.complete&&m.naturalWidth):ready&&!$('home').querySelector('#reel'))};
   await once(check,1200);if(newer)return;while(!up()&&Date.now()-t<3000)await wait(30);
   await once(Promise.all([...document.querySelectorAll('.fitc[data-on] img')].map(m=>m.decode?.().catch(()=>{}))),400);
+  // an iPhone fades the app in and then makes the page taller (behind the clock); start after both, or the hanger hops and its start is missed
+  if(navigator.standalone===true)while((performance.now()<700||innerHeight<screen.height-1&&innerWidth<innerHeight)&&performance.now()<1300)await wait(30);
   let calmly=0,last=performance.now();for(let n=0;n<40&&calmly<4;n++){await frame();const x=performance.now();calmly=x-last<40?calmly+1:0;last=x}}
+// Reduce Motion on the phone turns off the sliding and shrinking, but the small hanger still draws itself
 async function opening(drawn){const c=$('intro');if(!c||playing)return;playing=true;const check=fresh(true);if(!c.firstChild)c.innerHTML=HANG;c.style.opacity=1;const g=c.firstChild,line=[...g.children],set=(q,k)=>{q.style.opacity=k>0?1:0;q.style.strokeDashoffset=1-k},go=(e,k,o)=>e&&e.animate(k,{easing:'cubic-bezier(.22,.8,.3,1)',fill:'both',...o});
   check.then(r=>{if(r=='new'&&!playing&&quiet())jump()});
   try{if(!drawn)line.forEach(q=>set(q,0));await settle(check);
     if(newer&&!drawn&&jump('blank'))return void setTimeout(()=>{c.remove();playing=false},8000);
-    if(calm||drawn)line.forEach(q=>set(q,1));
+    if(drawn)line.forEach(q=>set(q,1));
     else{let at=0,last=performance.now(),skip=false;c.onclick=()=>skip=true;const ease=(k,p)=>k<=0?0:k>=1?1:p(k);
       // a late frame waits instead of jumping ahead
       while(at<1800&&!skip){await frame();const x=performance.now();at+=Math.min(x-last,40);last=x;set(line[0],ease(at/950,k=>k*k*(1.6-.6*k)));const arm=ease((at-930)/850,k=>1-(1-k)**2.2);set(line[1],arm);set(line[2],arm)}
