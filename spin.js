@@ -4,7 +4,7 @@
 const load=o=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(m);m.onerror=no;m.src=TOON.uri(o)});
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 const rgb=h=>[1,3,5].map(i=>parseInt((h||'#444444').slice(i,i+2),16)/255);
-const HOLE={crew:'M160 41Q200 28 240 41Q232 74 200 76Q168 74 160 41Z',lap:'M160 44Q200 30 240 44L200 74Z',stand:'M160 42Q200 28 240 42Q234 64 200 72Q166 64 160 42Z',hood:'M160 56C152 26 172 14 200 14S248 26 240 56Q226 80 200 84Q174 80 160 56Z',blazer:'M159 52Q200 34 241 52L200 236Z'};
+const HOLE={crew:'M160 41Q200 28 240 41Q232 74 200 76Q168 74 160 41Z',lap:'M160 44Q200 30 240 44L200 74Z',stand:'M167 12H233Q221 56 200 78Q179 56 167 12Z',hood:'M160 56C152 26 172 14 200 14S248 26 240 56Q226 80 200 84Q174 80 160 56Z',blazer:'M159 52Q200 34 241 52L200 236Z'};
 function normals(p,ix){const n=new Float32Array(p.length);for(let i=0;i<ix.length;i+=3){const[a,b,c]=[ix[i]*3,ix[i+1]*3,ix[i+2]*3],u=[0,1,2].map(k=>p[b+k]-p[a+k]),v=[0,1,2].map(k=>p[c+k]-p[a+k]),m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const q of[a,b,c])for(let k=0;k<3;k++)n[q+k]+=m[k]}
  for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l}return n}
 const pull=u=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(m);m.onerror=no;m.src=u});
