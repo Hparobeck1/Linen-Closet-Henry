@@ -1,3 +1,3 @@
-# Linen Closet
+# Hangwell
 
 A simple closet app. See an outfit for today, browse clothes and make new outfits.
