@@ -137,3 +137,4 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 #chips button{padding-inline:7px;margin-inline:-7px}
 /* lifting a logo from the photo */
 #lg-c{display:block;width:100%;height:min(420px,50dvh);object-fit:contain;border-radius:8px;cursor:crosshair;touch-action:none}#lg p{font-size:15px;margin:8px 0}.two-up[hidden]{display:none}.two-up>:only-child,.two-up>button:first-child:has(+[hidden]){grid-column:1/-1}
+#mk{display:flex;flex-wrap:wrap;gap:8px}#mk button{height:52px;min-width:52px;max-width:130px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#8f9a8c;font-size:15px}#mk button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}#mk button[aria-pressed=false] img{opacity:.35}#mk img{display:block;height:100%;max-width:108px;object-fit:contain}#mk #mk-add{background:none;max-width:none;padding:0 16px}
