@@ -25,6 +25,7 @@ header{position:sticky;top:0;background:var(--bg);z-index:10;padding-top:calc(8p
 .fig{position:relative;height:96%;aspect-ratio:400/800}.fig img{position:absolute;height:auto;-webkit-user-drag:none}
 .fig .mn{inset:0;width:100%}.fig .mt{left:14%;top:14%;width:72%}.fig .mo{left:10%;top:13.49%;width:80%}.fig .ml{left:22.25%;top:42.28%;width:55.5%}
 .fig .ms{width:22.7%;top:84%}.fig .sr{left:50.25%}.fig .sl{left:27.05%;transform:scaleX(-1)}
+/* dresses and skirts go on a slimmer figure, so the clothes slim down with it */
 .slim .mt,.slim .mo,.slim .ml{scale:.86 1}
 .look.in .fig img{animation:drop .25s ease-out}
 .none{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--dim)}.none .look{width:190px;margin:0 auto 14px;background:none}.none h2{color:var(--ink)}.none p{margin:4px auto 18px;max-width:32ch}
@@ -56,7 +57,7 @@ dialog>.in{padding:8px 16px calc(24px + var(--bot))}.head{position:sticky;top:0;
 details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:15px;cursor:pointer}summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400}details[open] summary::after{content:"–"}
 .save{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + var(--bot));margin-top:16px;z-index:4}#f-say{min-height:20px;font-size:15px;margin:0 0 6px}
 #toast{position:fixed;left:50%;bottom:calc(70px + var(--bot));transform:translateX(-50%);background:var(--ink);color:var(--bg);border:0;border-radius:24px;padding:0 20px;display:flex;gap:14px;align-items:center;min-height:46px;z-index:30;font-size:15px;max-width:calc(100vw - 32px);margin:0;inset-inline-end:auto;top:auto;width:max-content}#toast button{font-weight:700;text-decoration:underline;flex:none}
-#login{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;overflow-y:auto;padding:calc(24px + var(--top)) 24px calc(24px + var(--bot))}#login .box{width:100%;max-width:360px;text-align:center}#login .look{background:none;height:min(42dvh,360px);aspect-ratio:auto;margin-bottom:8px}#login h1{font-size:40px;line-height:1.05}#login p{margin:8px 0 22px;color:var(--dim)}#login .wide{margin-top:10px}#login small{display:block;margin-top:18px;font-size:14px;color:var(--dim)}a{color:inherit}
+a{color:inherit}
 .list button,.list label{display:flex;width:100%;align-items:center;min-height:52px;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}.list input{position:absolute;opacity:0;width:1px;height:1px}.list a{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--line);text-decoration:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* photos of one item, and the photo guide */
@@ -85,7 +86,7 @@ body,header{background:var(--sage)}nav{background:var(--bg)}
 #browse{max-width:none;margin:0;background:var(--bg);border-radius:26px 26px 0 0;padding:8px max(16px,calc((100vw - 1240px)/2)) calc(90px + var(--bot));min-height:calc(100dvh - 100px - var(--top))}#browse~.end{height:0}
 #home{height:calc(100dvh - 112px - var(--top) - var(--bot));padding:0}#home #fit{padding:0 16px 10px}
 .sheet{flex:none;width:100%;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 16px 12px;display:flex;flex-direction:column;align-items:center}#home .sheet h2{margin:0}
-#login{background:var(--sage)}#home .none{padding:0 24px}.find input,#q{background:var(--field)}
+#home .none{padding:0 24px}.find input,#q{background:var(--field)}
 /* home row: glides like the iPhone app switcher */
 #reel{--w:min(52vw,max(235px,27dvh));--pw:min(100vw,820px);flex:1;min-height:0;width:100%;max-width:820px;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:calc((var(--pw) - var(--w))/2);cursor:grab}#reel::-webkit-scrollbar{display:none}#reel:focus-visible{outline-offset:-4px}
 .fitc{flex:none;width:var(--w);height:100%;padding-bottom:10px;scroll-snap-align:center;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);justify-items:center;view-timeline:--fit inline}.fitc[data-on]{z-index:1}
@@ -114,5 +115,19 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 .fig .unt{clip-path:inset(0 27% 0 27%)}.fig .und{clip-path:polygon(27% 0,73% 0,73% 35%,75% 52%,100% 100%,0 100%,25% 52%,27% 35%)}
 /* a vest covers the shirt's shoulders but not its sleeves */
 .fig .unv{clip-path:polygon(0 100%,0 19.5%,20% 19.5%,39% 13%,39% 0,61% 0,61% 13%,80% 19.5%,100% 19.5%,100% 100%)}
+#login{position:fixed;inset:0;z-index:40;background:var(--sage);display:flex;flex-direction:column;overflow-y:auto}
+#l-man{flex:1;min-height:210px;margin-top:calc(14px + var(--top));position:relative;overflow:hidden;container-type:size;pointer-events:none}
+#l-man .who{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;--h:min(92cqh,98cqw);position:absolute;bottom:2px;left:calc(50% - var(--h)/4);height:var(--h);width:calc(var(--h)/2);z-index:2}#l-man .look{position:absolute;inset:0;aspect-ratio:auto;overflow:visible;background:none}#l-man .fig{height:100%}#l-man .look{transform-origin:50% 96%}
+#l-man .who:nth-child(odd){--h:min(69cqh,73.500cqw);bottom:9cqh;z-index:1}#l-man .who:first-child{left:calc(50% - var(--h)*.673)}#l-man .who:last-child{left:calc(50% + var(--h)*.173)}
+#login .box{flex:none;background:var(--bg);border-radius:26px 26px 0 0;padding:26px 24px calc(20px + var(--bot));text-align:center}#login .box>*{max-width:360px;margin-inline:auto}
+#login h1{flex:none;font-size:38px;line-height:1;letter-spacing:-.03em;margin-block:0}#login p{margin-block:8px 20px;color:var(--dim);font-size:17px}#login #l-say{margin-block:10px 0;font-size:15px}#login #l-say:empty{display:none}#login #l-say.err{color:var(--hot)}
+#login .wide{display:flex;min-height:54px;font-size:17px;font-weight:600;margin-top:10px}#l-google i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff}#l-google svg{width:17px;height:17px}#login .sec{border:1.500px solid #c3cab3}
+#login small{display:block;margin-top:16px;font-size:13px;color:var(--dim)}
+@media(max-height:480px) and (orientation:landscape){#login{flex-direction:row}#login .box{width:min(400px,52vw);border-radius:26px 0 0 26px;overflow-y:auto;padding-block:16px;display:flex;flex-direction:column;justify-content:center}}
 
-#l-man img{display:block;height:min(44dvh,400px);width:auto;margin:0 auto 10px}
+/* knee-high boots reach up the leg */
+.fig .ms.tall{top:71.48%}.fig .tuck{clip-path:inset(0 0 32% 0)}
+/* what do you wear most */
+.ways{display:grid;gap:10px;margin-top:16px}.ways button{display:flex;align-items:center;gap:16px;width:100%;padding:10px 16px;border-radius:14px;background:var(--tile);text-align:left}.ways span{display:grid;grid-template-columns:repeat(3,52px);gap:6px;flex:none}.ways img{width:52px;height:60px;object-fit:contain}.ways b{font-size:17px}.ways [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.list [data-x=wear]{justify-content:space-between}.list [data-x=wear] span{color:var(--dim)}
+#priv-b{line-height:1.55}#priv-b h1{font-size:26px;line-height:1.15;margin:4px 0 10px}#priv-b h2{font-size:18px;margin:22px 0 4px}#priv-b p{margin:4px 0}
