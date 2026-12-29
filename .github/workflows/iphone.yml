@@ -1,0 +1,31 @@
+name: iphone
+on: {push: {branches: [iphone-test]}}
+jobs:
+  t:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -x
+          mkdir out; xcodebuild -version; which xcodegen || brew install -q xcodegen; xcodegen
+          xcrun simctl list devices available | tee out/devices.txt
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices'];r=[(k,x) for k in sorted(d,key=lambda k:[int(z) for z in k.split('iOS-')[-1].split('-')] if 'iOS-' in k else [0]) if 'iOS-' in k for x in d[k] if x['name'] in('iPhone 17 Pro','iPhone 16 Pro')]
+          print(r[-1][1]['udid']);print(r[-1],file=sys.stderr)")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          xcodebuild build-for-testing -quiet -project P.xcodeproj -scheme T -destination "id=$ID" -derivedDataPath dd
+          for k in ReduceMotionEnabled ReduceMotionReduceSlideTransitionsPreference; do xcrun simctl spawn $ID defaults write com.apple.Accessibility $k -bool true; done
+          xcrun simctl spawn $ID notifyutil -p com.apple.accessibility.cache.reduce.motion || true
+          xcrun simctl openurl $ID https://hparobeck1.github.io/Linen-Closet/; sleep 25
+          xcrun simctl io $ID recordVideo --codec h264 -f out/v.mp4 & R=$!
+          sleep 2; date +%s.%N > out/start.txt
+          xcodebuild test-without-building -project P.xcodeproj -scheme T -destination "id=$ID" -derivedDataPath dd -resultBundlePath out/r.xcresult > out/log.txt 2>&1 || true
+          kill -INT $R; wait $R || true
+          xcrun xcresulttool export attachments --path out/r.xcresult --output-path out/shots || true
+          rm -rf out/r.xcresult; grep "MARK\|ICON\|NOTFOUND\|error" out/log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "out-${{ matrix.os }}", path: out}

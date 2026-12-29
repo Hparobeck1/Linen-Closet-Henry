@@ -1,0 +1,8 @@
+name: P
+options: {bundleIdPrefix: com.linen.t, deploymentTarget: {iOS: "17.0"}}
+settings: {GENERATE_INFOPLIST_FILE: "YES", CODE_SIGNING_ALLOWED: "NO"}
+targets:
+  Host: {type: application, platform: iOS, sources: [H]}
+  T: {type: bundle.ui-testing, platform: iOS, sources: [T], dependencies: [{target: Host}], settings: {TEST_TARGET_NAME: Host}}
+schemes:
+  T: {build: {targets: {Host: all, T: [test]}}, test: {targets: [T]}}
