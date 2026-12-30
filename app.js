@@ -458,7 +458,7 @@ const DEN=['jeans','rips','wide','jorts','dskirt','denims','denim'],ofName=n=>NA
 const ranked=c=>{const f=FIRST[wearing()]?.[c];if(!f)return KIND[c];const at=k=>{const n=f.indexOf(k[0]);return n<0?99:n};return[...KIND[c]].sort((a,b)=>at(a)-at(b))};
 // women's styles rank lower for menswear, so a plain T-shirt isn't called a baby tee
 const HERK=new Set('blouse cami bodysuit offs babytee tube corset halter ccardi czip cpuff capri yoga maryj bsneak kitten slouch crop'.split(' '));
-function likely(c){const g=D.guess?.kinds,way=wearing(),v=k=>(g[k]??(g[NEAR[k]]||0)*.9)*(HERK.has(k)?way=='m'?.12:way=='w'?k=='babytee'?.4:1:k=='babytee'?.2:.55:1);return g?[...ranked(c)].sort((a,b)=>v(b[0])-v(a[0])):ranked(c)}
+function likely(c){const g=D.guess?.kinds,way=wearing(),v=k=>(k=='barrel'?.08:1)*(g[k]??(g[NEAR[k]]||0)*.9)*(HERK.has(k)?way=='m'?.12:way=='w'?k=='babytee'?.4:1:k=='babytee'?.2:.55:1);return g?[...ranked(c)].sort((a,b)=>v(b[0])-v(a[0])):ranked(c)}
 const unlab=(L,a,b)=>{const y=(L+16)/116,f=t=>t>.206897?t**3:(t-16/116)/7.787,X=f(y+a/500)*.95047,Y=f(y),Z=f(y-b/200)*1.08883;return[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.204*Y+1.057*Z].map(v=>{v=Math.max(0,Math.min(1,v));return 255*(v>.0031308?1.055*v**(1/2.4)-.055:12.92*v)})};
 // what the recognizer notices on a jacket: sleeves, hood, quilting, length, leather, fluffy trim, buttons or a zipper
 const HOODS=['hood','ziphood','rain','parka','ski'],BTN=['military','jacket','denim','varsity','shacket','sherpa','blazer','coat','pea','trench','ocardi'],MODK=['puffer','zip','hood','ziphood','rain','wind','fleecej','parka','ski','bomber','leather'];
