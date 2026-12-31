@@ -23,6 +23,11 @@ window.SNAP = (() => {
       path: 'M34 150Q38 140 52 144L104 150Q112 152 118 160Q150 200 196 208L244 218Q272 226 272 250V262Q272 270 262 270H38Q28 270 28 260V210Z',
       tips: ['Set it on the floor, side facing you', 'Hold the phone low, at shoe height', 'Fit it inside the outline']
     },
+    logo: {
+      free: true, title: 'Logo close-up',
+      path: 'M52 120H248Q262 120 262 134V266Q262 280 248 280H52Q38 280 38 266V134Q38 120 52 120Z',
+      tips: ['Fill the box with the logo', 'Leave a little fabric showing around it', 'Hold the phone straight, facing the logo', 'Too close to focus? Back up a little']
+    },
     hat: {
       name: 'Hat', up: true,
       path: 'M36 245C37 214 43 168 53 141C69 106 112 95 150 95C188 95 231 106 247 141C257 168 263 214 264 245M136 95Q136 84 150 84Q164 84 164 95M36 245Q150 262 264 245C269 264 273 288 274 311C274 323 264 327 254 324C218 314 190 311 150 311C110 311 82 314 45 324C36 327 26 323 26 311C27 288 31 264 36 245Z',
@@ -136,7 +141,7 @@ window.SNAP = (() => {
   function build() {
     if (el) return;
     el = document.createElement('dialog'); el.id = 'cam'; el.setAttribute('aria-label', 'Take a photo');
-    el.innerHTML = `<div class="cam-top"><div class="cam-types" role="group" aria-label="What are you taking a photo of?">${Object.entries(SHAPES).map(([k, s]) => `<button type="button" data-shape="${k}">${s.name}</button>`).join('')}</div><button type="button" class="x" id="cam-x" aria-label="Close">×</button></div>
+    el.innerHTML = `<div class="cam-top"><div class="cam-types" role="group" aria-label="What are you taking a photo of?">${Object.entries(SHAPES).filter(q => q[1].name).map(([k, s]) => `<button type="button" data-shape="${k}">${s.name}</button>`).join('')}</div><b id="cam-name" hidden></b><button type="button" class="x" id="cam-x" aria-label="Close">×</button></div>
 <div class="cam-stage"><video playsinline muted autoplay></video><canvas id="cam-shot" hidden></canvas><svg id="cam-line" viewBox="0 0 300 400" aria-hidden="true"><path/></svg><div id="cam-level" aria-hidden="true" hidden><i></i></div><p id="cam-off" hidden></p></div>
 <p id="cam-tip" role="status"></p>
 <div class="cam-go"><button type="button" id="cam-tilt" class="link" hidden>Turn on level</button><button type="button" id="cam-snap" aria-label="Take photo" disabled></button></div>
@@ -157,11 +162,11 @@ window.SNAP = (() => {
   const live = () => stream?.getVideoTracks()[0]?.readyState == 'live';
 
   function draw() {
-    const s = SHAPES[shape];
+    const s = SHAPES[shape]; $('.cam-types').hidden = !!s.free; $('#cam-name').hidden = !s.free; $('#cam-name').textContent = s.title || '';
     for (const b of el.querySelectorAll('[data-shape]')) b.setAttribute('aria-pressed', b.dataset.shape == shape);
     $('#cam-line path').setAttribute('d', s.path); $('#cam-line').style.display = shot || !$('#cam-off').hidden ? 'none' : '';
     $('.cam-bad').hidden = !issue; $('.cam-go').hidden = !!issue; $('.cam-alt').hidden = !!shot;
-    $('#cam-shot').hidden = !shot; $('#cam-tilt').hidden = levelOn || !tiltAsk() || s.up || !!shot || !live();
+    $('#cam-shot').hidden = !shot; $('#cam-tilt').hidden = levelOn || !tiltAsk() || s.up || s.free || !!shot || !live();
     $('#cam-snap').disabled = busy || !live(); level(); tip();
   }
   function tip() {
@@ -178,7 +183,7 @@ window.SNAP = (() => {
   }
   function level(ask) {
     if (ask) { DeviceOrientationEvent.requestPermission().then(r => { if (r == 'granted') hear(); draw(); }).catch(() => {}); return; }
-    const o = $('#cam-level'); o.hidden = !up || !!shot || !live(); if (o.hidden) return;
+    const o = $('#cam-level'); o.hidden = !up || SHAPES[shape].free || !!shot || !live(); if (o.hidden) return;
     const s = SHAPES[shape], a = up[0], b = s.up ? up[2] : up[1], off = Math.asin(Math.min(1, Math.hypot(a, b))) * 57.3, q = Math.min(1, Math.hypot(a, b) * 2.6) / (Math.hypot(a, b) || 1);
     o.classList.toggle('ok', off < 5 && (s.up ? up[1] : Math.abs(up[2])) > .5); o.firstChild.style.transform = `translate(${(a * q * 22).toFixed(1)}px,${(-b * q * 22).toFixed(1)}px)`;
   }
