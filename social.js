@@ -1,0 +1,92 @@
+// Social: a wall of friends' outfit photos, with the mannequin wearing the same thing once you open one.
+// It sits inside the Market's tab and borrows its sign-in, friends and pop-up. Everything another person wrote is escaped.
+window.SOCIAL=X=>{
+'use strict';
+const $=i=>document.getElementById(i),{A,esc,cut,okId,P,say,write,sheet,close,shrink,B,pri,sec,hint,ini,first,nm,isF,clean}=X;
+const OCC=['Everyday','School','Dinner','Night out','Dressy','Weekend','Game day'],WHY=['It’s not their photo','It shows someone who didn’t agree','It’s mean or not OK','Something else'],MAX=3,DAY=864e5;
+const DATA=/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/,HEX=/^#[0-9a-f]{6}$/i;
+let posts={},hearts={},pics={},stop={},SH=null,occ='all',sure='',tries={},busy=false;
+const me=()=>X.me(),F=()=>X.F(),hid=()=>{const h=A.mem('closet-hidden');return Array.isArray(h)?h:[]};
+
+// ---------- live data ----------
+function reset(){for(const k in stop)try{stop[k]()}catch{}stop={};posts={};hearts={};pics={};tries={};SH=null;occ='all'}
+function sync(){const want=[me(),...X.friends()];for(const u in stop)if(!want.includes(u)){stop[u]();delete stop[u];delete posts[u];delete hearts[u]}
+  for(const u of want)if(u&&!stop[u]){const on=(k,to)=>F().watch(P(u,k),v=>{if(!stop[u])return;to[u]=v||{};X.changed()},()=>{delete to[u]});let a,b;stop[u]=()=>{a?.();b?.()};a=on('posts',posts);b=on('hearts',hearts)}}
+const num=(v,a,b,d)=>Number.isFinite(+v)&&+v>=a&&+v<=b?+v:d;
+const all=()=>{const h=hid();return Object.entries(posts).filter(([u])=>u==me()||isF(u)).flatMap(([u,L])=>Object.entries(L).filter(([id,p])=>okId(id)&&p&&DATA.test(p.th||'')&&!h.includes(u+'/'+id)).map(([id,p])=>({id,u,key:u+'/'+id,at:num(p.at,0,9e15,0),th:p.th,n:num(p.n,1,MAX,1),w:num(p.w,1,9999,3),h:num(p.h,1,9999,4),name:cut(p.name,60),occ:OCC.includes(p.occ)?p.occ:'',fit:!!p.fit,pieces:(Array.isArray(p.pieces)?p.pieces:[]).slice(0,8).filter(q=>q&&A.CAT[q.cat]).map(q=>({cat:q.cat,kind:A.SPEC[q.kind]?q.kind:'',name:cut(q.name,60),c:HEX.test(q.c)?q.c:''}))}))).sort((a,b)=>b.at-a.at)};
+const get=k=>all().find(p=>p.key==k),loved=p=>Object.entries(hearts[p.u]||{}).filter(([k,h])=>h?.p==p.id&&k.startsWith(p.id+'-')).map(([k,h])=>({u:k.slice(p.id.length+1),name:cut(h.name,60)||'Someone'})),mine=p=>loved(p).some(h=>h.u==me());
+const who=p=>p.u==me()?'You':first(nm(p.u));
+function when(t){const d=new Date(t),n=new Date,a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=Math.round((b-a)/DAY);return k<=0?'Today':k==1?'Yesterday':k<7?d.toLocaleDateString(undefined,{weekday:'long'}):d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+async function pic(u,id){const k=u+'/'+id;if(k in pics)return pics[k];try{const v=await F().get(P(u,'pics',id));if(!v)return null;return pics[k]=DATA.test(v.d||'')?v.d:null}catch(e){console.warn(e);return null}}
+
+// ---------- the wall ----------
+const HEART='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.500 4 12.600a5 5 0 0 1 7.100-7.100l.9.900.900-.900A5 5 0 0 1 20 12.600Z"/></svg>';
+const heart=p=>{const n=loved(p).length,on=mine(p);return`<button class="so-h" data-love="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take back your heart':'Heart this'}, ${n}">${HEART}<span>${n||''}</span></button>`};
+// very tall or very wide photos are trimmed on the wall only; opening one shows all of it
+const ratio=p=>Math.min(1.75,Math.max(1,p.h/p.w)),card=p=>`<div class="so-c"><button class="so-p" data-po="${esc(p.key)}" aria-label="${esc(`${who(p)}, ${p.occ||p.name||'outfit'}, ${when(p.at)}`)}" style="aspect-ratio:1/${ratio(p).toFixed(3)}"><img src="${esc(p.th)}" alt="">${p.n>1?`<i>1/${p.n}</i>`:''}</button><div class="so-b"><div><b>${esc(who(p))}</b><span>${esc(p.occ||when(p.at))}</span></div>${heart(p)}</div></div>`;
+function wall(L){const C=[[],[]],H=[0,0],n=innerWidth>=900?4:innerWidth>=620?3:2;while(C.length<n){C.push([]);H.push(0)}for(const p of L){const k=H.indexOf(Math.min(...H));C[k].push(card(p));H[k]+=ratio(p)+.32}return`<div class="so-w">${C.map(c=>`<div>${c.join('')}</div>`).join('')}</div>`}
+function draw(m,top,ask){const y=scrollY,L=all(),has=OCC.filter(o=>L.some(p=>p.occ==o));if(occ!='all'&&!has.includes(occ))occ='all';const V=occ=='all'?L:L.filter(p=>p.occ==occ),fr=X.friends().length,ld=!(me() in posts);
+  const chips=has.length>1?`<div class="tabs so-t">${['all',...has].map(o=>`<button data-occ="${esc(o)}" aria-pressed="${occ==o}">${o=='all'?'All':o}</button>`).join('')}</div>`:'',x=m.querySelector('.so-t')?.scrollLeft||0;
+  m.innerHTML=top+ask+(L.length?chips+wall(V)+(fr?'':X.note('Add your friends','Their outfits show up here once they say yes.','<button class="pri" data-friends>Add a friend</button>')):ld?'<p class="none">Loading</p>':fr?X.note('Nothing here yet','Have someone take a pic of your outfit, and go first.','<button class="pri" data-share>Share a pic</button>'):X.note('See what your friends wear','Add a friend, or share your own outfit first.','<button class="pri" data-friends>Add a friend</button><button class="link so-l" data-share>Share a pic</button>'));
+  const t=m.querySelector('.so-t');if(t)t.scrollLeft=x;if(scrollY!=y)scrollTo(0,y)}
+const strip=u=>{const L=all().filter(p=>p.u==u).slice(0,9);return L.length?`<h3 class="t0">Outfits</h3><div class="so-s">${L.map(p=>`<button data-po="${esc(p.key)}" aria-label="${esc(p.occ||p.name||'Outfit')}"><img src="${esc(p.th)}" alt=""></button>`).join('')}</div>`:''};
+
+// ---------- one post ----------
+const names=L=>{const n=[...L].sort((a,b)=>(b.u==me())-(a.u==me())).map(h=>h.u==me()?'You':first(h.name));return n.length<3?n.join(' and '):`${n[0]}, ${n[1]} and ${n.length-2} more`};
+function open(k){const p=get(k);if(!p)return say('That one’s gone'),close();sure='';const own=p.u==me(),L=loved(p);
+  sheet({po:k},who(p),`<div class="so-r" tabindex="0" role="group" aria-label="${p.n>1?`${p.n} photos. Swipe or use the arrow keys`:'Photo'}">${Array.from({length:p.n},(_,i)=>`<div><img data-k="${i}" src="${i?'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==':esc(p.th)}" alt="${esc(`${who(p)}, photo ${i+1}`)}"></div>`).join('')}</div>${p.n>1?`<div class="so-d">${Array.from({length:p.n},(_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}<div class="so-i"><div class="so-m"><h2>${esc(p.name||p.occ||'Outfit')}</h2><p class="meta">${esc([p.name?p.occ:'',when(p.at)].filter(Boolean).join(' · '))}</p><div id="so-hh">${heart(p)}<span>${esc(names(L))}</span></div>${!own&&p.pieces.length?`<button class="pri" data-mine="${esc(k)}">Try with my clothes</button>`:''}</div>${p.fit?'<div class="so-f" id="so-f"></div>':''}</div>${p.pieces.length?`<h3>What ${own?'you’re':'they’re'} wearing</h3><ul class="so-q">${p.pieces.map(q=>`<li><i style="background:${q.c||'var(--tile)'}"></i>${esc(q.name)}</li>`).join('')}</ul>`:''}<div class="ends">${own?`<button class="link" data-del="${esc(k)}">Delete</button>`:`<button class="link" data-rep="${esc(k)}">Report</button><button class="link" data-friend="${esc(p.u)}">All of ${esc(who(p))}’s</button>`}</div>`);
+  const D=$('mkd'),r=D.querySelector('.so-r');r.addEventListener('scroll',()=>{const n=Math.round(r.scrollLeft/r.clientWidth);D.querySelectorAll('.so-d i').forEach((d,i)=>d.classList.toggle('on',i==n))},{passive:true});r.onkeydown=e=>{const v={ArrowLeft:-1,ArrowRight:1}[e.key];if(v){e.preventDefault();r.scrollBy({left:v*r.clientWidth})}};
+  for(let i=0;i<p.n;i++)pic(p.u,`${p.id}-${i}`).then(s=>{const g=X.open()?.po==k&&D.querySelector(`.so-r [data-k="${i}"]`);if(g&&s)g.src=s;else if(g&&i)g.parentNode.innerHTML='<p class="meta">This photo didn’t load</p>'});
+  if(p.fit)pic(p.u,p.id+'-fit').then(s=>{const f=X.open()?.po==k&&$('so-f');if(!f)return;if(s)f.innerHTML=`<img src="${esc(s)}" alt="The mannequin in the same outfit">`;else f.remove()})}
+// hearts can change while a post is open, so only that part is redrawn
+function refresh(o){if(o.po&&!o.rep){const p=get(o.po);if(!p)return close();const h=$('so-hh');if(h)h.innerHTML=heart(p)+`<span>${esc(names(loved(p)))}</span>`}}
+async function love(k){const p=get(k);if(!p)return;const id=`${p.id}-${me()}`,on=mine(p),was=hearts[p.u]?.[id],set=v=>{hearts[p.u]={...hearts[p.u]};if(v)hearts[p.u][id]=v;else delete hearts[p.u][id];X.changed()},v=on?null:{p:p.id,name:X.myName(),at:Date.now()};set(v);if(!await write([[P(p.u,'hearts',id),v]]))set(was)}
+function report(k){const p=get(k);if(!p)return close();sheet({po:k,rep:1},'Report this post',`<h3 class="t0">What’s wrong with it?</h3><div class="seg">${WHY.map((w,i)=>`<button data-why2="${i}" aria-pressed="${sure==='w'+i}">${w}</button>`).join('')}</div>${hint(`Henry sees reports and can take the post down. It’s hidden from you right away. ${esc(who(p))} isn’t told.`)}${B(sec(`data-po="${esc(k)}"`,'Go back'),pri(`data-rsend="${esc(k)}"${sure[0]=='w'?'':' disabled'}`,'Report'))}`)}
+
+// ---------- try it with my clothes ----------
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),far=(a,b)=>{if(!a||!b)return 60;const[x,y]=[rgb(a),rgb(b)],r=(x[0]+y[0])/2;return Math.sqrt((2+r/256)*(x[0]-y[0])**2+4*(x[1]-y[1])**2+(2+(255-r)/256)*(x[2]-y[2])**2)/7.65};
+const shape=k=>A.SPEC[k]?.[2]?.k||'',color=i=>HEX.test(i.art?.c)?i.art.c:'';
+// for each piece they have on, the closest one of yours: same kind first, then color. n picks the next closest
+function match(p,n){const used=new Set,own=c=>A.items().some(i=>i.cat==c);let W=p.pieces;
+  // no dress of your own: the closest top and bottoms in its color instead
+  if(!own('dress'))W=W.flatMap(q=>q.cat=='dress'?[{...q,cat:'top',kind:''},{...q,cat:'pants',kind:'',more:1}]:[q]);return W.map(q=>{const L=A.items().filter(i=>i.cat==q.cat&&!used.has(i.id)&&!/^(tights|swimsuit|bikini|swim)$/.test(A.kindOf(i))).map(i=>{const k=A.kindOf(i);return[(k==q.kind?0:shape(k)&&shape(k)==shape(q.kind)?14:30)+far(q.c,color(i))*.8,i]}).sort((a,b)=>a[0]-b[0]);const i=L.length?L[q.cat=='shoes'||q.cat=='hat'?0:n%Math.min(3,L.length)][1]:null;if(i)used.add(i.id);return{q,i}})}
+function tryIt(k,n=0){const p=get(k);if(!p)return close();const M=match(p,n),ids=M.filter(m=>m.i).map(m=>m.i.id),has=c=>M.some(m=>m.i?.cat==c);if(!(has('dress')||has('pants')&&(has('top')||has('outer'))))return say('Add a top and bottoms to your closet first');tries={k,n,ids,name:p.name||p.occ||'Outfit'};
+  sheet({mi:k,n},'With your clothes',`<div class="mktry">${A.look(ids)}</div><ul class="so-q so-y">${M.map(({q,i})=>`<li><i style="background:${q.c||'var(--tile)'}"></i><span>${esc(q.name)}</span><b>${i?esc(i.name):'Nothing close yet'}</b></li>`).join('')}</ul>${B(sec(`data-mine="${esc(k)}" data-n="${n+1}"`,'Try others'),pri('data-keep','Save outfit'))}<button class="link so-l" data-po="${esc(k)}">Back to the pic</button>`)}
+async function keep(){const key=a=>[...a].sort().join(),o=A.outfits().find(o=>key(o.items)==key(tries.ids));if(o)return say('Already in Outfits');if(await A.put('outfits',A.uid('o'),{name:tries.name.slice(0,40),items:tries.ids,tags:'',note:'',at:Date.now()})!==false){close();say('Saved to Outfits')}}
+
+// ---------- sharing ----------
+const whole=o=>o.items.length&&o.items.every(i=>A.by()[i]);
+function share(){if(!me())return;const L=A.outfits().filter(whole),t=A.day(),w=L.find(o=>o.worn?.includes(t));SH={pics:[],o:w?.id||'',occ:'',L:[...L].sort((a,b)=>(b.id==w?.id)-(a.id==w?.id)||(b.worn?.length||0)-(a.worn?.length||0))};X.clear();form()}
+function form(err=''){const s=SH;if(!s)return;const x=document.querySelector('#mkd .so-o')?.scrollLeft||0,n=s.pics.length,c=n==1?s.pics[0]:null;
+  sheet({sh:1},'Share a pic',`<div class="so-a${n?' n'+n:''}">${s.pics.map((p,i)=>`<div style="aspect-ratio:${n==1?`${p.w}/${p.h}`:'3/4'}"><img src="${p.d}" alt="Photo ${i+1}"><button data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('')}${n<MAX?`<label class="${n?'more':'big'}"><input type="file" id="so-file" accept="image/*" multiple aria-label="Add a photo"><b>${s.load?'Opening…':n?'+':'Add a pic'}</b>${n?'':'<span>Have someone take it, and stand back so your shoes show</span>'}</label>`:''}</div>${n?hint(n<MAX?'The first one goes on the wall. You can add up to 3.':'The first one goes on the wall.'):''}<h3>What are you wearing?</h3>${s.L.length?`<div class="rail mkrail so-o"><button data-so="" aria-pressed="${!s.o}"><div class="look so-n">None</div><span>Just the pic</span></button>${s.L.map(o=>`<button data-so="${esc(o.id)}" aria-pressed="${s.o==o.id}">${A.look(o.items)}<span>${esc(o.name)}</span></button>`).join('')}</div>`:'<p class="meta">Make an outfit first if you want the mannequin to wear it too.</p>'}<h3>What’s it for?</h3><div class="seg">${OCC.map(o=>`<button data-soc="${o}" aria-pressed="${s.occ==o}">${o}</button>`).join('')}</div>${err?`<p class="err" role="alert">${err}</p>`:''}${hint('Only friends you’ve added can see it, and you can delete it anytime. If someone else is in the pic, ask them first.')}${B(pri(`data-sgo${n&&!s.load?'':' disabled'}`,'Share with friends'))}`);
+  const r=document.querySelector('#mkd .so-o');if(r)r.scrollLeft=x}
+async function small(u,max,lim){for(const[m,q]of[[max,.8],[max*.85,.72],[max*.7,.62],[max*.5,.55]]){const d=await shrink(u,m,'image/jpeg',q);if(d.length<=lim)return d}throw Error('too big')}
+async function files(t){const L=[...t.files].slice(0,MAX-SH.pics.length),s=SH;if(!L.length)return;s.load=1;form();let bad=0;for(const f of L){const u=URL.createObjectURL(f);try{const m=new Image;m.src=u;await m.decode();s.pics.push({d:await small(u,1400,7e5),w:m.naturalWidth,h:m.naturalHeight})}catch(e){console.warn(e);bad++}URL.revokeObjectURL(u)}s.load=0;if(SH==s&&X.open()?.sh){form(bad?'One of those didn’t open. Try a different photo.':'')}}
+// the dressed mannequin flattened into one picture, so friends see it exactly as you do, logos and all
+async function flat(ids){const b=document.createElement('div');b.className='so-x';b.innerHTML=A.look(ids).replaceAll('loading="lazy"','');document.body.append(b);try{const I=[...b.querySelectorAll('.fig img')];await Promise.all(I.map(i=>i.decode().catch(()=>{})));const f=b.querySelector('.fig').getBoundingClientRect(),R=I.map(i=>i.getBoundingClientRect()),up=Math.max(0,f.top-Math.min(...R.map(r=>r.top))),k=620/f.height,c=document.createElement('canvas');c.width=Math.round(f.width*k);c.height=Math.round((f.height+up)*k);const g=c.getContext('2d');
+  I.forEach((i,n)=>{if(!i.naturalWidth)return;const r=R[n],x=(r.left-f.left)*k,y=(r.top-f.top+up)*k,w=r.width*k,h=r.height*k,s=getComputedStyle(i),cp=s.clipPath,pc=(v,z)=>v.endsWith('%')?parseFloat(v)/100*z:parseFloat(v)*k||0;g.save();const q=/^(\w+)\((.*)\)$/.exec(cp||'');
+    if(q?.[1]=='inset'){const v=q[2].split(/\s+/),[a,d,e,l]=[v[0],v[1]??v[0],v[2]??v[0],v[3]??v[1]??v[0]];g.beginPath();g.rect(x+pc(l,w),y+pc(a,h),w-pc(l,w)-pc(d,w),h-pc(a,h)-pc(e,h));g.clip()}
+    else if(q?.[1]=='polygon'){g.beginPath();q[2].split(',').map(t=>t.trim().split(/\s+/)).forEach(([a,d],m)=>g[m?'lineTo':'moveTo'](x+pc(a,w),y+pc(d,h)));g.closePath();g.clip()}
+    if(i.classList.contains('sl')){g.translate(2*x+w,0);g.scale(-1,1)}g.drawImage(i,x,y,w,h);g.restore()});
+  let d=c.toDataURL('image/webp',.88);if(d.length>7e5)d='';return d}finally{b.remove()}}
+async function send(){const s=SH;if(!s?.pics.length||busy)return;busy=true;const b=document.querySelector('[data-sgo]');if(b){b.disabled=true;b.textContent='Sharing'}
+  try{const o=A.outfits().find(q=>q.id==s.o&&whole(q)),id=A.uid('p'),u=me(),th=await small(s.pics[0].d,560,9e4);let fit='';if(o)try{fit=await flat(o.items)}catch(e){console.warn(e)}
+    const p=clean({at:Date.now(),name:o?cut(o.name,60):'',occ:s.occ,n:s.pics.length,w:s.pics[0].w,h:s.pics[0].h,th,fit:!!fit,pieces:o?o.items.map(i=>A.by()[i]).slice(0,8).map(i=>({cat:i.cat,kind:A.kindOf(i)||'',name:cut(i.name,60),c:color(i)})):[]});
+    const ops=[[P(u,'posts',id),p],...s.pics.map((q,i)=>[P(u,'pics',`${id}-${i}`),{d:q.d}])];if(fit)ops.push([P(u,'pics',id+'-fit'),{d:fit}]);
+    if(await write(ops,'That didn’t share. Check your connection and try again.')){s.pics.forEach((q,i)=>pics[`${u}/${id}-${i}`]=q.d);if(fit)pics[`${u}/${id}-fit`]=fit;posts[u]={...posts[u],[id]:p};SH=null;occ='all';close();X.side('friends');scrollTo(0,0);say('Your friends can see it now')}else form()}catch(e){console.warn(e);form('Something went wrong with that photo. Try another one.')}finally{busy=false}}
+async function del(k){const p=get(k);if(!p||p.u!=me())return;const L=Object.keys(hearts[p.u]||{}).filter(h=>h.startsWith(p.id+'-'));if(await write([[P(p.u,'posts',p.id),null],...Array.from({length:MAX},(_,i)=>[P(p.u,'pics',`${p.id}-${i}`),null]),[P(p.u,'pics',p.id+'-fit'),null],...L.slice(0,400).map(h=>[P(p.u,'hearts',h),null])])){if(posts[p.u])delete posts[p.u][p.id];close();X.changed();say('Deleted')}}
+
+// ---------- taps ----------
+function tap(b,o){const d=b.dataset,has=k=>k in d;
+  if(d.love)love(d.love);else if(d.po)open(d.po);else if(d.occ){occ=d.occ;X.changed()}else if(has('share'))share();
+  else if(d.mine)tryIt(d.mine,+d.n||0);else if(has('keep'))keep();
+  else if(d.rm){SH.pics.splice(+d.rm,1);form()}else if(has('so')){SH.o=d.so;form()}else if(d.soc){SH.occ=SH.occ==d.soc?'':d.soc;form()}else if(has('sgo'))send();
+  else if(d.del){if(sure!='d'){sure='d';b.textContent='Tap again to delete'}else{sure='';del(d.del)}}
+  else if(d.rep){sure='';report(d.rep)}else if(d.why2){sure='w'+d.why2;report(o.po)}
+  else if(d.rsend){const p=get(d.rsend),y=WHY[+sure.slice(1)];if(p&&y)write([['reports/'+A.uid('r'),{by:me(),of:p.u,post:p.id,why:y,at:Date.now()}]]).then(ok=>{if(!ok)return;A.mem('closet-hidden',[p.key,...hid()].slice(0,300));sure='';close();X.changed();say('Reported and hidden')})}
+  else return false;return true}
+function changed(e){if(e.target.id=='so-file'&&SH){files(e.target);return true}}
+// before an account is deleted: their posts, and the hearts they left on friends' posts
+async function forget(fs,u,friends){const ops=[];for(const f of friends)try{for(const h in await fs.list(P(f,'hearts')))if(h.endsWith('-'+u))ops.push([P(f,'hearts',h),null])}catch(e){console.warn(e)}for(const k of['posts','pics','hearts'])for(const i in await fs.list(P(u,k)))ops.push([P(u,k,i),null]);return ops}
+addEventListener('resize',()=>{if(X.showing())X.changed()});
+return{sync,reset,draw,open,refresh,share,tap,changed,forget,strip,typing:()=>!!SH&&!!X.open()?.sh}};
