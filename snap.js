@@ -25,7 +25,7 @@ window.SNAP = (() => {
     },
     hat: {
       name: 'Hat', up: true,
-      path: 'M62 244V206Q62 104 150 104Q238 104 238 206V244M62 244Q150 226 238 244Q268 250 274 266Q276 276 262 276Q150 300 38 276Q24 276 26 266Q32 250 62 244Z',
+      path: 'M36 245C37 214 43 168 53 141C69 106 112 95 150 95C188 95 231 106 247 141C257 168 263 214 264 245M136 95Q136 84 150 84Q164 84 164 95M36 245Q150 262 264 245C269 264 273 288 274 311C274 323 264 327 254 324C218 314 190 311 150 311C110 311 82 314 45 324C36 327 26 323 26 311C27 288 31 264 36 245Z',
       tips: ['Set it on a table or a ball', 'Fill out the crown so it isn’t flat', 'Hold the phone level with the brim', 'Show the whole brim and the logo']
     }
   };
