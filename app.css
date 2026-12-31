@@ -141,6 +141,21 @@ a.pri{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 #ft-row>div{display:flex;align-items:center;gap:14px}#ft-img{height:92px;display:block}#ft-img+img{height:92px}
 .tform{grid-column:1/-1;display:flex;border-bottom:1px solid var(--line);margin-top:-6px}.tform input{flex:1;min-width:0;height:44px;border:0;border-radius:0;background:none;padding:0;font-size:16px;-webkit-appearance:none;appearance:none}.tform input:focus{outline:0}.tform:focus-within{border-color:var(--ink)}.tform button{width:44px;display:grid;place-items:center;margin-right:-10px}.tnote,.tmiss{grid-column:1/-1;margin:0}.tmiss p{margin:0;color:var(--dim)}.tmiss .ideas{gap:20px;margin-top:2px;padding:0}.tmiss .ideas button{min-height:44px;text-decoration:underline;text-underline-offset:3px;font-size:16px}
+/* camera and photo checks */
+#cam{max-width:none;max-height:none;width:100%;height:100dvh;margin:0;border-radius:0;background:var(--sage);overflow:hidden}
+#cam[open]{display:flex;flex-direction:column;align-items:center;padding:var(--top) 0 var(--bot)}
+.cam-top{display:flex;align-items:center;width:100%;max-width:560px;flex:none}.cam-types{flex:1;display:flex;gap:4px;padding-left:10px;min-width:0}.cam-types button{flex:1 1 auto;min-height:44px;padding:0 6px;border-radius:999px;font-size:14px}.cam-types [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cam-stage{position:relative;flex:none;height:min(133.33vw,calc(100dvh - var(--top) - var(--bot) - 246px));aspect-ratio:3/4;background:var(--ink);overflow:hidden;border-radius:12px}
+.cam-stage video,#cam-shot,#cam-line{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cam-shot[hidden]{display:none}
+#cam-line path{fill:none;stroke:var(--bg);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:7 6;filter:drop-shadow(0 0 1px #000c) drop-shadow(0 0 2px #0008)}
+#cam-level{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:2px solid var(--bg);border-radius:50%;filter:drop-shadow(0 0 1.5px #0009)}#cam-level[hidden]{display:none}#cam-level i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--bg)}#cam-level.ok{border-color:#a9d39a}#cam-level.ok i{background:#a9d39a}
+#cam-off{position:absolute;inset:0;margin:0;padding:24px;display:grid;place-items:center;text-align:center;color:var(--bg);font-size:17px}#cam-off[hidden]{display:none}
+#cam-tip{flex:none;display:grid;place-items:center;min-height:48px;margin:0;padding:4px 16px;text-align:center;font-size:17px;font-weight:600;line-height:1.25}
+.cam-go{position:relative;flex:none;display:grid;place-items:center;width:100%;max-width:560px;height:84px}.cam-go[hidden],.cam-bad[hidden],.cam-alt[hidden]{display:none}
+#cam-snap{width:70px;height:70px;border-radius:50%;background:var(--ink);border:5px solid var(--bg);outline:2px solid var(--ink)}#cam-snap:active{transform:scale(.94)}#cam-snap:disabled{opacity:.35}#cam-tilt{position:absolute;left:16px;top:20px;max-width:90px;line-height:1.2}#cam-tilt[hidden]{display:none}
+.cam-bad{flex:none;display:grid;justify-items:center;gap:4px;width:100%;max-width:360px;padding:4px 16px}.cam-bad .pri{width:100%}
+.cam-alt{flex:none;display:flex;justify-content:center;gap:28px}.cam-alt label{display:grid;place-items:center;cursor:pointer}.cam-alt input{position:absolute;opacity:0;width:1px;height:1px}.cam-alt label:focus-within{outline:2px solid var(--ink)}
+#chk{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line)}#chk[hidden]{display:none}#chk p{flex:1 1 100%;margin:0;font-weight:600}#chk .pri{min-height:44px}
 .stores{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.stores .sec{text-decoration:none;color:var(--ink);padding:0 16px;font-size:15px}
 .head b{outline:0}.x{border-radius:50%;-webkit-tap-highlight-color:transparent}.x:focus-visible{outline-offset:-6px}
 .none h2,.none p{text-wrap:balance}dialog p,dialog h2,.meta{text-wrap:pretty}
